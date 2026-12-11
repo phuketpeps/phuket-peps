@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orders — Phuket Peptides Admin</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <main id="loginView" class="login" hidden>
+    <form id="loginForm" class="login-card">
+      <p class="brand">Phuket <strong>Peptides</strong></p>
+      <h1>Admin sign in</h1>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required autofocus />
+      <p class="demo-hint" id="demoHint" hidden>Preview mode: type any password. Sample data only. Nothing is saved to a server.</p>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p class="error" id="loginError" role="alert" hidden></p>
+    </form>
+  </main>
+
+  <!-- DASHBOARD -->
+  <div id="appView" hidden>
+    <header class="topbar">
+      <p class="brand">Phuket <strong>Peptides</strong> <span>Orders</span></p>
+      <div class="top-actions">
+        <span class="updated" id="updated"></span>
+        <button class="btn ghost" id="refreshBtn" type="button">Refresh</button>
+        <a class="btn ghost" id="csvBtn" href="/api/admin/orders.csv?status=all">Export CSV</a>
+        <button class="btn ghost" id="logoutBtn" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <p class="demo-banner" id="demoBanner" hidden>Preview mode: sample orders plus any you place through the preview checkout, stored only in this browser. The live admin works the same with real orders.</p>
+    <div class="toolbar">
+      <nav class="tabs" role="tablist" aria-label="Filter by status">
+        <button role="tab" data-status="pending" class="tab">Pending <b id="c-pending">0</b></button>
+        <button role="tab" data-status="approved" class="tab">Approved <b id="c-approved">0</b></button>
+        <button role="tab" data-status="rejected" class="tab">Rejected <b id="c-rejected">0</b></button>
+        <button role="tab" data-status="all" class="tab">All <b id="c-all">0</b></button>
+      </nav>
+      <input type="search" id="search" placeholder="Search order no, name, email, phone, area…" aria-label="Search orders" />
+    </div>
+
+    <main class="layout">
+      <section class="list" aria-label="Orders">
+        <table>
+          <thead>
+            <tr><th>Order</th><th>Placed</th><th>Customer</th><th>Area</th><th>Items</th><th class="num">Total</th><th>Status</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="empty" id="emptyList" hidden>No orders here.</p>
+      </section>
+
+      <aside class="detail" id="detail" aria-label="Order details" hidden>
+        <div class="detail-head">
+          <div>
+            <h2 id="dNo"></h2>
+            <p class="muted" id="dPlaced"></p>
+          </div>
+          <button class="icon" id="closeDetail" type="button" aria-label="Close">✕</button>
+        </div>
+        <span class="badge" id="dStatus"></span>
+
+        <section>
+          <h3>Customer</h3>
+          <dl class="kv" id="dCustomer"></dl>
+          <div class="contact-row" id="dContact"></div>
+        </section>
+
+        <section>
+          <h3>Items</h3>
+          <div id="dItems"></div>
+        </section>
+
+        <section id="dNotesWrap">
+          <h3>Customer notes</h3>
+          <p class="pre" id="dNotes"></p>
+        </section>
+
+        <section class="decision" id="decisionBox">
+          <h3>Decision</h3>
+          <div id="pendingActions">
+            <button class="btn approve" id="approveBtn" type="button">Approve</button>
+            <button class="btn reject" id="rejectToggle" type="button">Reject…</button>
+            <div class="reject-form" id="rejectForm" hidden>
+              <label for="rejectReason">Reason (shown to the customer)</label>
+              <textarea id="rejectReason" rows="2" maxlength="500" placeholder="e.g. Out of stock, outside delivery area"></textarea>
+              <label class="check"><input type="checkbox" id="notifyCustomer" checked /> Email the customer</label>
+              <button class="btn reject" id="rejectBtn" type="button">Confirm rejection</button>
+            </div>
+          </div>
+          <div id="decidedInfo" hidden>
+            <p id="decidedText"></p>
+            <button class="btn ghost" id="reopenBtn" type="button">Move back to pending</button>
+          </div>
+          <p class="muted small" id="approveHint">Approving marks the order ready for a payment link. Sending the link is not automated yet.</p>
+        </section>
+
+        <section>
+          <h3>Internal note <span class="muted">(only visible here)</span></h3>
+          <textarea id="internalNote" rows="3" maxlength="2000" placeholder="Called customer, confirmed address…"></textarea>
+          <button class="btn ghost" id="saveNote" type="button">Save note</button>
+          <span class="saved" id="noteSaved" hidden>Saved</span>
+        </section>
+
+        <section class="meta">
+          <h3>Technical</h3>
+          <dl class="kv small" id="dMeta"></dl>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/config.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/demo-store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

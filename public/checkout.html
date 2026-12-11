@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Order details — Phuket Peptides</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-sub">
+  <div class="ruo-bar">For laboratory research use only. Not for human consumption. Must be 20+ to order.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Phuket Peptides home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30"><circle cx="8" cy="16" r="4.5"/><circle cx="16" cy="9" r="4.5"/><circle cx="24" cy="16" r="4.5"/><circle cx="16" cy="23" r="4.5"/><path d="M8 16 16 9 24 16 16 23Z" fill="none" stroke-width="2"/></svg>
+        </span>
+        <span>Phuket <strong>Peptides</strong></span>
+      </a>
+      <a href="index.html#cart" class="back-link">← Back to cart</a>
+    </div>
+  </header>
+
+  <main class="container checkout">
+    <ol class="progress" aria-label="Order steps">
+      <li class="done">Cart</li>
+      <li class="current" aria-current="step">Your details</li>
+      <li>Review by us</li>
+      <li>Payment link</li>
+      <li>Delivery</li>
+    </ol>
+
+    <div class="checkout-grid">
+      <form id="orderForm" class="checkout-form" novalidate>
+        <h1>Your details</h1>
+        <p class="muted">No payment is taken now. We review your order and email you a secure payment link.</p>
+
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="name">Full name <span class="req">*</span></label>
+            <input id="name" name="name" autocomplete="name" maxlength="100" required />
+            <p class="help" data-for="name"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email <span class="req">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required />
+            <p class="help" data-for="email">Your payment link is sent here.</p>
+          </div>
+          <div class="field">
+            <label for="phone">Phone <span class="req">*</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="081 234 5678 or +44 …" required />
+            <p class="help" data-for="phone">The rider calls this number. Thai or international.</p>
+          </div>
+          <div class="field">
+            <label for="area">Delivery area <span class="req">*</span></label>
+            <select id="area" name="area" required>
+              <option value="">Choose your area…</option>
+              <option>Patong</option><option>Kata</option><option>Karon</option><option>Rawai</option><option>Nai Harn</option>
+              <option>Chalong</option><option>Phuket Town</option><option>Kathu</option><option>Bang Tao / Laguna</option>
+              <option>Surin</option><option>Kamala</option><option>Thalang</option><option>Mai Khao / Airport</option>
+              <option>Other (Phuket)</option>
+            </select>
+            <p class="help" data-for="area">We deliver within Phuket only.</p>
+          </div>
+          <div class="field span-2">
+            <label for="address">Delivery address <span class="req">*</span></label>
+            <textarea id="address" name="address" rows="3" maxlength="500" placeholder="Hotel / condo / villa name, room or house number, street. A Google Maps link helps." required></textarea>
+            <p class="help" data-for="address"></p>
+          </div>
+          <div class="field span-2">
+            <label for="notes">Notes <span class="optional">(optional)</span></label>
+            <textarea id="notes" name="notes" rows="2" maxlength="1000" placeholder="Preferred delivery time, LINE ID, anything we should know"></textarea>
+          </div>
+          <!-- Honeypot: hidden from people, bots fill it in -->
+          <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        </div>
+
+        <label class="confirm">
+          <input type="checkbox" id="ruoConfirm" required />
+          <span>I confirm I am 20 or older and am ordering for laboratory research use only, not for human or animal consumption.</span>
+        </label>
+        <p class="help" data-for="ruoConfirm"></p>
+
+        <p class="privacy-note">We use your details only to process and deliver this order.</p>
+
+        <button class="btn btn-primary btn-block" id="submitBtn" type="submit">Place Order</button>
+        <p class="form-error" id="formError" role="alert" hidden></p>
+      </form>
+
+      <aside class="summary" aria-label="Order summary">
+        <h2>Order summary</h2>
+        <div id="summaryItems"></div>
+        <div class="row"><span>Subtotal</span><span id="sumSubtotal">฿0</span></div>
+        <div class="row"><span>Delivery</span><span>Paid to rider on arrival</span></div>
+        <div class="row total"><span>Payable after approval</span><span id="sumTotal">฿0</span></div>
+        <a href="index.html#cart" class="edit-link">Edit cart</a>
+      </aside>
+    </div>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <h1>Your cart is empty</h1>
+      <p>Add some products before placing an order.</p>
+      <a class="btn btn-primary" href="index.html#products">Browse peptides</a>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/demo-store.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>
