@@ -1,17 +1,18 @@
-/* Input validation shared by the order endpoint. The browser runs the same phone/email rules (public/js/checkout.js). */
-const { CATALOG } = require("../public/js/catalog.js");
+/* Input validation for orders. The browser runs the same phone/email rules (public/js/cart.js). */
+import catalogModule from "../public/js/catalog.js";
 
+const { CATALOG } = catalogModule;
 const SKUS = {};
 CATALOG.forEach((p) => p.variants.forEach((v) => (SKUS[v.sku] = { product: p, variant: v })));
 
-// Phuket delivery areas offered in the checkout dropdown (keep in sync with checkout.html).
-const AREAS = [
+// Phuket delivery areas offered in the checkout dropdown (keep in sync with public/checkout.html).
+export const AREAS = [
   "Patong", "Kata", "Karon", "Rawai", "Nai Harn", "Chalong", "Phuket Town", "Kathu",
   "Bang Tao / Laguna", "Surin", "Kamala", "Thalang", "Mai Khao / Airport", "Other (Phuket)"
 ];
 
 // Thai (0XXXXXXXXX / +66...) or international (+country code, 8–15 digits).
-function normalizePhone(raw) {
+export function normalizePhone(raw) {
   let d = String(raw || "").trim().replace(/[\s\-().]/g, "");
   if (d.startsWith("00")) d = "+" + d.slice(2);
   if (/^0\d{8,9}$/.test(d)) return "+66" + d.slice(1);
@@ -19,7 +20,7 @@ function normalizePhone(raw) {
   return null;
 }
 
-function normalizeEmail(raw) {
+export function normalizeEmail(raw) {
   const e = String(raw || "").trim().toLowerCase();
   return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : null;
 }
@@ -27,9 +28,9 @@ function normalizeEmail(raw) {
 const clean = (s, max) => String(s ?? "").replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim().slice(0, max);
 
 /** Returns { order } or { error } */
-function validateOrder(body) {
+export function validateOrder(body) {
   if (!body || typeof body !== "object") return { error: "Invalid request." };
-  if (body.website) return { error: "Invalid request." }; // honeypot field — bots fill it, humans never see it
+  if (body.website) return { error: "Invalid request." }; // honeypot: bots fill it, people never see it
   if (body.researchConfirmed !== true) return { error: "Please confirm the research-use statement." };
 
   const name = clean(body.name, 100);
@@ -62,5 +63,3 @@ function validateOrder(body) {
 
   return { order: { name, email, phone, area, address, notes, items, subtotal } };
 }
-
-module.exports = { validateOrder, normalizePhone, normalizeEmail, AREAS };

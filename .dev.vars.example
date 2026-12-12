@@ -1,0 +1,6 @@
+# Local development secrets for `npm run dev`. Copy to .dev.vars (never commit .dev.vars).
+# In production set these with: npx wrangler secret put NAME
+ADMIN_PASSWORD=change-me-to-a-long-random-password
+SESSION_SECRET=change-me-to-a-long-random-string-32+chars
+# Optional email via Resend (https://resend.com):
+# RESEND_API_KEY=re_xxx

@@ -1,47 +1,74 @@
 # Phuket Peptides — website
 
-Storefront + order-review system. **No payment is taken on the site.** Customers place an order, you review it in the admin, and approved orders get a payment link (pipeline to be built).
+Storefront + order-review system on **Cloudflare Workers + D1**. **No payment is taken on the site.** Customers place an order, you review it in the admin, and approved orders get a payment step (to be built).
 
 ## Flow
 1. Customer adds products to the cart and goes to **/checkout**. Name, email, phone, Phuket area and address are required, plus the research-use confirmation.
-2. The order is saved as **pending** and the customer lands on **/order?no=…&t=…**, a private status page (the `t` token keeps other people out). With email set up they also get a confirmation email containing that link, and you get a new-order alert.
-3. You open **/admin**, review the order, then **Approve** or **Reject** (with an optional reason emailed to the customer). Orders can be moved back to pending, and you can keep internal notes and export CSV.
-4. *(Later)* Approved orders get a payment link. The hook is marked in `server.js` (`decision === "approved"`), and the database already has `payment_link`, `payment_sent_at` and `paid_at` columns. The status page shows a **Pay now** button as soon as `payment_link` is set.
+2. The order is saved as **pending** and the customer lands on **/order?no=…&t=…**, a private status page (the `t` token keeps other people out). With email set up they also get a confirmation email, and you get a new-order alert.
+3. You open **/admin**, review the order, then **Approve** or **Reject** (with an optional reason emailed to the customer). Orders can be moved back to pending; internal notes; CSV export.
+4. *(Later)* Payment step on approval. The hook is marked in `worker/index.js` (`decision === "approved"`); the database already has `payment_link`, `payment_sent_at` and `paid_at` columns, and the status page shows a **Pay now** button once `payment_link` is set.
 
-## Run locally
-Requires **Node.js 22.13+** (uses the built-in SQLite).
-```
-npm install
-cp .env.example .env      # set ADMIN_PASSWORD at least
-npm start                 # site: http://localhost:3000   admin: http://localhost:3000/admin
-```
-
-## Files
+## Project layout
 | Path | What |
 |---|---|
-| `public/js/catalog.js` | Products and prices (the server uses these prices, never the browser's) |
-| `public/index.html` | Storefront |
-| `public/checkout.html`, `js/checkout.js` | Customer details form |
-| `public/order.html`, `js/order.js` | Customer order-status page |
-| `public/admin.html`, `js/admin.js`, `css/admin.css` | Admin dashboard |
-| `server.js` | API: orders, status, admin |
-| `lib/db.js` | SQLite order storage (`data/orders.db`) |
-| `lib/validate.js` | Input validation, delivery-area list |
-| `lib/mail.js` | Optional SMTP emails |
-| `lib/auth.js` | Admin password login + signed session cookie |
+| `public/` | Static site served by Cloudflare (storefront, checkout, order page, admin) |
+| `public/js/catalog.js` | Products and prices. The Worker uses these prices, never the browser's |
+| `public/js/config.js` | `demo: false` on the real site. `true` only for static previews without a backend |
+| `public/_headers` | Security headers for static pages |
+| `worker/index.js` | API: orders, order status, admin |
+| `worker/db.js` | D1 queries, rate limiting |
+| `worker/validate.js` | Input validation, delivery-area list |
+| `worker/auth.js` | Admin password login + signed session cookie |
+| `worker/mail.js` | Optional email via Resend |
+| `migrations/` | Database schema |
+| `wrangler.jsonc` | Cloudflare configuration |
 
-## Deploy
-Any Node host works. **The database is a file, so it needs a persistent disk.** Many free tiers wipe the disk on every deploy, which would delete all orders.
-- Render: add a Disk, set `DATA_DIR` to its mount path. Railway: add a Volume. A VPS works as-is.
-- Set `PUBLIC_URL=https://your-domain`, `ADMIN_PASSWORD`, `SESSION_SECRET` and `TRUST_PROXY=1`.
-- Back up `data/orders.db` regularly.
+## First-time setup on Cloudflare
+Requires Node.js 20+ and a Cloudflare account. Run in the project folder:
+```
+npm install
+npx wrangler login                                   # opens the browser to authorise
+npx wrangler d1 create phuket-peptides-db            # prints a database_id
+```
+Paste the printed `database_id` into `wrangler.jsonc` (replace `REPLACE_WITH_YOUR_D1_DATABASE_ID`), then:
+```
+npm run db:migrate                                   # creates the tables in the live database
+npx wrangler secret put ADMIN_PASSWORD               # 12+ characters
+npx wrangler secret put SESSION_SECRET               # long random string, see below
+npm run deploy
+```
+Generate a session secret with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+
+### Custom domain
+Cloudflare dashboard → Workers & Pages → `phuket-peptides` → Settings → Domains & Routes → Add → Custom domain → `phuketpeptides.fit` (and `www.phuketpeptides.fit`). The domain must be on Cloudflare DNS first. HTTPS is automatic.
+
+### Email (optional)
+Sign up at resend.com, verify your domain there (it gives you DNS records to add in Cloudflare), then:
+```
+npx wrangler secret put RESEND_API_KEY
+```
+and set `MAIL_FROM` (e.g. `Phuket Peptides <orders@phuketpeptides.fit>`) and `ADMIN_NOTIFY_EMAIL` in `wrangler.jsonc` → `vars`, then `npm run deploy`.
+
+## Local development
+```
+cp .dev.vars.example .dev.vars      # local admin password etc.
+npm run db:migrate:local
+npm run dev                         # http://localhost:8787  admin: /admin
+```
+
+## Backups
+Export the live database regularly:
+```
+npx wrangler d1 export phuket-peptides-db --remote --output=backup-$(date +%F).sql
+```
+D1 also keeps 30 days of point-in-time history ("Time Travel"), restorable with `npx wrangler d1 time-travel`.
 
 ## Security notes
-- Admin uses one shared password with login rate-limiting (8 attempts / 15 min per IP) and a 12-hour signed httpOnly cookie. Use a long random password and HTTPS.
-- Order creation is rate-limited (10/hour per IP) and has a hidden honeypot field against bots.
-- Customer data is personal data under Thailand's PDPA: keep the database private, don't share exports, and delete what you no longer need.
+- Admin: one shared password, login limited to 8 attempts / 15 min per IP, 12-hour signed httpOnly cookie (Secure on HTTPS).
+- Orders limited to 10/hour per IP; hidden honeypot field against bots.
+- Customer data is personal data under Thailand's PDPA: keep the admin password private, don't share exports, delete what you no longer need.
 
 ## Placeholders to replace before launch
-- LINE / WhatsApp / email links (`index.html` contact section)
-- Sample COA card (`index.html` purity section)
-- Delivery areas (`lib/validate.js` **and** `checkout.html` dropdown), cut-off time (15:00), review time ("within an hour")
+- LINE / WhatsApp / email links (`public/index.html` contact section)
+- Sample COA card (`public/index.html` purity section)
+- Delivery areas (`worker/validate.js` **and** `public/checkout.html`), cut-off time (15:00), review time ("within an hour")

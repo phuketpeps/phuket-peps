@@ -2,17 +2,17 @@
   "name": "phuket-peptides",
   "version": "1.0.0",
   "private": true,
-  "description": "Phuket Peptides storefront with order review and admin",
-  "main": "server.js",
+  "description": "Phuket Peptides storefront with order review and admin (Cloudflare Workers + D1)",
   "scripts": {
-    "start": "node server.js"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply phuket-peptides-db --local",
+    "db:migrate": "wrangler d1 migrations apply phuket-peptides-db --remote"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": ">=20"
   },
-  "dependencies": {
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "nodemailer": "^10.6.5"
+  "devDependencies": {
+    "wrangler": "^4.173.1"
   }
 }

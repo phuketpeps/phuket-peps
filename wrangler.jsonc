@@ -1,0 +1,34 @@
+{
+  // Cloudflare Worker config. Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "phuket-peptides",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // Static site: everything in /public is served directly by Cloudflare.
+  // Requests that don't match a file (e.g. /api/*) go to the Worker.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+
+  // Order database. Replace database_id with the id printed by:  npx wrangler d1 create phuket-peptides-db
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "phuket-peptides-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Non-secret settings. Secrets (ADMIN_PASSWORD, SESSION_SECRET, RESEND_API_KEY) are set with
+  //   npx wrangler secret put NAME
+  "vars": {
+    "MAIL_FROM": "",
+    "ADMIN_NOTIFY_EMAIL": ""
+  }
+}
