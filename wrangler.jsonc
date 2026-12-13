@@ -15,12 +15,12 @@
     "not_found_handling": "none"
   },
 
-  // Order database. Replace database_id with the id printed by:  npx wrangler d1 create phuket-peptides-db
+  // Order database (D1 "phuketpeps").
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "phuket-peptides-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_name": "phuketpeps",
+      "database_id": "79d98591-a2d0-4873-b95d-564964d50186",
       "migrations_dir": "migrations"
     }
   ],

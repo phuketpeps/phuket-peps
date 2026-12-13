@@ -28,7 +28,7 @@ Requires Node.js 20+ and a Cloudflare account. Run in the project folder:
 ```
 npm install
 npx wrangler login                                   # opens the browser to authorise
-npx wrangler d1 create phuket-peptides-db            # prints a database_id
+npx wrangler d1 create phuketpeps            # prints a database_id
 ```
 Paste the printed `database_id` into `wrangler.jsonc` (replace `REPLACE_WITH_YOUR_D1_DATABASE_ID`), then:
 ```
@@ -49,6 +49,8 @@ npx wrangler secret put RESEND_API_KEY
 ```
 and set `MAIL_FROM` (e.g. `Phuket Peptides <orders@phuketpeptides.fit>`) and `ADMIN_NOTIFY_EMAIL` in `wrangler.jsonc` → `vars`, then `npm run deploy`.
 
+> **Live setup (done):** D1 database `phuketpeps` (id `79d98591-a2d0-4873-b95d-564964d50186`) with tables created from `migrations/0001_init.sql` in the dashboard console. Because they were created by hand, `npm run db:migrate` may re-run `0001_init.sql` once; it only uses `IF NOT EXISTS`, so that is harmless.
+
 ## Local development
 ```
 cp .dev.vars.example .dev.vars      # local admin password etc.
@@ -59,7 +61,7 @@ npm run dev                         # http://localhost:8787  admin: /admin
 ## Backups
 Export the live database regularly:
 ```
-npx wrangler d1 export phuket-peptides-db --remote --output=backup-$(date +%F).sql
+npx wrangler d1 export phuketpeps --remote --output=backup-$(date +%F).sql
 ```
 D1 also keeps 30 days of point-in-time history ("Time Travel"), restorable with `npx wrangler d1 time-travel`.
 

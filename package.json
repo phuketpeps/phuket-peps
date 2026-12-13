@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate:local": "wrangler d1 migrations apply phuket-peptides-db --local",
-    "db:migrate": "wrangler d1 migrations apply phuket-peptides-db --remote"
+    "db:migrate:local": "wrangler d1 migrations apply phuketpeps --local",
+    "db:migrate": "wrangler d1 migrations apply phuketpeps --remote"
   },
   "engines": {
     "node": ">=20"
