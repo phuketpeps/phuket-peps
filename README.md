@@ -51,6 +51,8 @@ and set `MAIL_FROM` (e.g. `Phuket Peptides <orders@phuketpeptides.fit>`) and `AD
 
 > **Live setup (done):** D1 database `phuketpeps` (id `79d98591-a2d0-4873-b95d-564964d50186`) with tables created from `migrations/0001_init.sql` in the dashboard console. Because they were created by hand, `npm run db:migrate` may re-run `0001_init.sql` once; it only uses `IF NOT EXISTS`, so that is harmless.
 
+> **Schema upgrades:** columns added after launch (`fulfillment`, `shipped_at`, `delivered_at` for delivery tracking) are added automatically by the Worker on its first request (`ensureSchema` in `worker/db.js`). No console step needed.
+
 ## Local development
 ```
 cp .dev.vars.example .dev.vars      # local admin password etc.

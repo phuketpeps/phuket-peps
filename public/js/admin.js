@@ -4,6 +4,12 @@
   const thb = (n) => "฿" + Number(n).toLocaleString("en-US");
   const when = (iso) => (iso ? new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
   const LABEL = { pending: "Pending", approved: "Approved", rejected: "Rejected", payment_sent: "Link sent", paid: "Paid", delivered: "Delivered" };
+  const FULFILL = { to_be_shipped: "To be shipped", shipped: "Shipped", delivered: "Delivered" };
+  const fmtDate = (iso) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  // Approved orders show their delivery status instead of just "Approved"
+  const badge = (o) => (o.status === "approved"
+    ? `<span class="badge f-${esc(o.fulfillment || "to_be_shipped")}">${esc(FULFILL[o.fulfillment] || FULFILL.to_be_shipped)}</span>`
+    : `<span class="badge ${esc(o.status)}">${esc(LABEL[o.status] || o.status)}</span>`);
 
   let status = "pending";
   let q = "";
@@ -94,7 +100,7 @@
         <td>${esc(o.area)}</td>
         <td>${o.items.map((i) => `${i.quantity}× ${esc(i.name)}`).join("<br>")}</td>
         <td class="num">${thb(o.subtotal)}</td>
-        <td><span class="badge ${esc(o.status)}">${esc(LABEL[o.status] || o.status)}</span></td>
+        <td>${badge(o)}</td>
       </tr>`).join("");
   }
 
@@ -142,11 +148,12 @@
   $("closeDetail").addEventListener("click", closeDetail);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) closeDetail(); });
 
+  let shown = null; // the order currently in the detail panel (it may have left the filtered list)
   function renderDetail(o) {
+    shown = o;
     $("dNo").textContent = o.order_no;
     $("dPlaced").textContent = "Placed " + new Date(o.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
-    $("dStatus").className = "badge " + o.status;
-    $("dStatus").textContent = LABEL[o.status] || o.status;
+    $("dStatus").outerHTML = badge(o).replace("<span ", '<span id="dStatus" ');
 
     $("dCustomer").innerHTML = [
       ["Name", o.name], ["Phone", o.phone], ["Email", o.email], ["Area", o.area], ["Address", o.address]
@@ -173,6 +180,16 @@
     if (!pending) {
       $("decidedText").textContent = `${LABEL[o.status] || o.status} ${o.reviewed_at ? "on " + new Date(o.reviewed_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : ""}` +
         (o.status === "rejected" && o.decision_note ? ` — Reason: ${o.decision_note}` : "");
+    }
+
+    const approved = o.status === "approved";
+    $("fulfillBox").hidden = !approved;
+    if (approved) {
+      $("fulfillSelect").value = o.fulfillment || "to_be_shipped";
+      $("fulfillTimes").textContent = [
+        o.shipped_at && "Shipped " + fmtDate(o.shipped_at),
+        o.delivered_at && "Delivered " + fmtDate(o.delivered_at)
+      ].filter(Boolean).join(" · ");
     }
 
     if (document.activeElement !== $("internalNote")) $("internalNote").value = o.internal_note || "";
@@ -205,7 +222,33 @@
   $("approveBtn").addEventListener("click", () => decide("approved"));
   $("rejectToggle").addEventListener("click", () => { $("rejectForm").hidden = !$("rejectForm").hidden; if (!$("rejectForm").hidden) $("rejectReason").focus(); });
   $("rejectBtn").addEventListener("click", () => decide("rejected", { note: $("rejectReason").value, notify: $("notifyCustomer").checked }).then(() => { $("rejectReason").value = ""; }));
-  $("reopenBtn").addEventListener("click", () => decide("pending"));
+  $("reopenBtn").addEventListener("click", () => {
+    const o = shown;
+    if (o && o.status === "approved" && o.fulfillment && o.fulfillment !== "to_be_shipped" &&
+        !confirm(`Move ${o.order_no} back to pending? This clears its delivery status (${o.fulfillment === "delivered" ? "Delivered" : "Shipped"}).`)) return;
+    decide("pending");
+  });
+
+  $("fulfillSelect").addEventListener("change", async () => {
+    if (!selected) return;
+    const value = $("fulfillSelect").value;
+    $("fulfillSelect").disabled = true;
+    try {
+      const { order } = await api(`/api/admin/orders/${encodeURIComponent(selected)}/fulfillment`, {
+        method: "POST", body: JSON.stringify({ fulfillment: value })
+      });
+      toast(`${order.order_no}: ${FULFILL[value]}${value === "delivered" ? " (moved to Delivered)" : ""}`);
+      const i = orders.findIndex((x) => x.order_no === order.order_no);
+      if (i >= 0) orders[i] = order;
+      renderDetail(order);
+      load(true);
+    } catch (err) {
+      if (err.message !== "Signed out") toast(err.message, true);
+      load(true);
+    } finally {
+      $("fulfillSelect").disabled = false;
+    }
+  });
 
   $("saveNote").addEventListener("click", async () => {
     if (!selected) return;

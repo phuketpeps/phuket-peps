@@ -119,3 +119,10 @@ tbody tr:last-child td { border-bottom: 0; }
 
 .demo-hint { background: #fff7e0; color: #7a5a00; border-radius: 9px; padding: 8px 10px; font-size: .82rem; margin: 0; }
 .demo-banner { background: #fff7e0; border-bottom: 1px dashed #e0b84a; color: #7a5a00; margin: 0; padding: 9px 24px; font-size: .85rem; }
+
+/* Delivery status */
+.badge.f-to_be_shipped { background: var(--amber-soft); color: var(--amber); }
+.badge.f-shipped { background: #e3eefc; color: #1d5fb4; }
+.badge.f-delivered { background: var(--green-soft); color: var(--green); }
+#fulfillSelect { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: 500 .95rem var(--font); background: #fff; color: var(--ink); }
+#fulfillTimes:empty { display: none; }

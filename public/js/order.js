@@ -17,30 +17,45 @@
       title: () => "Your order is approved",
       text: "Your secure payment link is on its way to your email. Once payment is received, a rider delivers your order."
     },
+    shipped: {
+      icon: "🛵", cls: "approved",
+      title: () => "Your order is on its way",
+      text: "A rider is delivering your order. Please have cash ready for the delivery fee."
+    },
+    delivered: {
+      icon: "✓", cls: "approved",
+      title: () => "Your order was delivered",
+      text: "Thank you for ordering from Phuket Peptides."
+    },
     rejected: {
       icon: "✕", cls: "rejected",
       title: () => "We can't fulfil this order",
       text: "No payment was taken. Message us on LINE if you have questions."
     }
   };
-  const STEPS = ["Order placed", "Review", "Payment link sent", "Paid", "Delivered"];
-  const stepIndex = { pending: 1, approved: 2, payment_sent: 3, paid: 4, delivered: 5, rejected: 1 };
+  const STEPS = ["Order placed", "Review", "Shipped", "Delivered"];
+  // Index of the step in progress; everything before it is done.
+  const stepIndex = { pending: 1, approved: 2, shipped: 3, delivered: 4, rejected: 1 };
+  // Approved orders are shown by their delivery status
+  const view = (o) => (o.status === "approved" && ["shipped", "delivered"].includes(o.fulfillment) ? o.fulfillment : o.status);
 
   function render(o) {
-    const s = STATUS[o.status] || STATUS.pending;
+    const s = STATUS[view(o)] || STATUS.pending;
     $("orderHero").className = `order-hero ${s.cls}`;
     $("statusIcon").textContent = s.icon;
     $("statusTitle").textContent = s.title(o);
     $("statusText").textContent = s.text;
     if (o.status === "rejected" && o.decisionNote) $("statusText").textContent += ` Reason: ${o.decisionNote}`;
-    if (o.paymentLink && /^https:\/\//.test(o.paymentLink)) {
+    if (view(o) === "delivered" && o.deliveredAt)
+      $("statusText").textContent = `Delivered ${new Date(o.deliveredAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}. ` + s.text;
+    if (o.paymentLink && /^https:\/\//.test(o.paymentLink) && view(o) === "approved" && !document.querySelector(".pay-now")) {
       const a = document.createElement("a");
-      a.href = o.paymentLink; a.className = "btn btn-primary"; a.rel = "noopener"; a.textContent = "Pay now";
+      a.href = o.paymentLink; a.className = "btn btn-primary pay-now"; a.rel = "noopener"; a.textContent = "Pay now";
       $("statusText").after(a);
     }
     $("orderNo").textContent = o.orderNo;
 
-    const current = stepIndex[o.status] ?? 1;
+    const current = stepIndex[view(o)] ?? 1;
     $("progress").innerHTML = STEPS.map((label, i) => {
       let cls = i < current ? "done" : i === current ? "current" : "";
       if (o.status === "rejected" && i === 1) { cls = "failed"; label = "Not approved"; }
@@ -64,7 +79,7 @@
     $("details").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${PP.esc(v)}</dd></div>`).join("");
     $("emailEcho").textContent = o.email;
     if (o.emailEnabled) $("bookmarkNote").textContent = "Bookmark this page to check your status. We've also emailed you this link.";
-    document.querySelector(".next-steps").hidden = o.status === "rejected";
+    document.querySelector(".next-steps").hidden = view(o) !== "pending" && view(o) !== "approved";
 
     $("demoNote").hidden = !o.demo;
     $("loading").hidden = true;

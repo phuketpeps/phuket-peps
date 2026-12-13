@@ -48,6 +48,9 @@ function publicView(env, o) {
     orderNo: o.order_no, status: o.status, createdAt: o.created_at, reviewedAt: o.reviewed_at,
     decisionNote: o.status === "rejected" ? o.decision_note : null,
     paymentLink: o.status === "approved" || o.status === "payment_sent" ? o.payment_link : null,
+    fulfillment: o.status === "approved" ? o.fulfillment || "to_be_shipped" : null,
+    shippedAt: o.status === "approved" ? o.shipped_at : null,
+    deliveredAt: o.status === "approved" ? o.delivered_at : null,
     name: o.name, email: o.email, phone: o.phone, area: o.area, address: o.address, notes: o.notes,
     items: o.items, subtotal: o.subtotal,
     emailEnabled: mail.mailEnabled(env)
@@ -58,6 +61,7 @@ const ip = (request) => request.headers.get("CF-Connecting-IP") || "unknown";
 
 async function handleApi(request, env, ctx, url) {
   const path = url.pathname;
+  await db.ensureSchema(env.DB);
   const method = request.method;
   const secure = url.protocol === "https:";
 
@@ -121,9 +125,9 @@ async function handleApi(request, env, ctx, url) {
       const rows = await db.listOrders(env.DB, { status, limit: 100000 });
       // Prefix cells starting with = + - @ so spreadsheets don't run them as formulas.
       const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-      const header = ["order_no", "created_at", "status", "name", "email", "phone", "area", "address", "items", "subtotal_thb", "notes", "decision_note", "internal_note", "reviewed_at"];
+      const header = ["order_no", "created_at", "status", "name", "email", "phone", "area", "address", "items", "subtotal_thb", "notes", "decision_note", "internal_note", "reviewed_at", "delivery_status", "shipped_at", "delivered_at"];
       const lines = rows.map((o) => [o.order_no, o.created_at, o.status, o.name, o.email, o.phone, o.area, o.address,
-        o.items.map((i) => `${i.quantity}x ${i.name} ${i.label}`).join("; "), o.subtotal, o.notes, o.decision_note, o.internal_note, o.reviewed_at].map(cell).join(","));
+        o.items.map((i) => `${i.quantity}x ${i.name} ${i.label}`).join("; "), o.subtotal, o.notes, o.decision_note, o.internal_note, o.reviewed_at, o.fulfillment, o.shipped_at, o.delivered_at].map(cell).join(","));
       return new Response("﻿" + [header.join(","), ...lines].join("\r\n"), {
         headers: {
           "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "no-store", ...SECURITY_HEADERS,
@@ -132,11 +136,17 @@ async function handleApi(request, env, ctx, url) {
       });
     }
 
-    m = path.match(/^\/api\/admin\/orders\/([^/]+)\/(decision|note)$/);
+    m = path.match(/^\/api\/admin\/orders\/([^/]+)\/(decision|note|fulfillment)$/);
     if (m && method === "POST") {
       const o = await db.getByOrderNo(env.DB, decodeURIComponent(m[1]));
       if (!o) return error(404, "Order not found.");
       const body = (await readJson(request)) || {};
+      if (m[2] === "fulfillment") {
+        if (!db.FULFILLMENT.includes(body.fulfillment)) return error(400, "Invalid delivery status.");
+        if (o.status !== "approved") return error(409, "Only approved orders have a delivery status.");
+        console.log(`ORDER ${o.order_no}: delivery ${o.fulfillment} -> ${body.fulfillment}`);
+        return json({ order: await db.setFulfillment(env.DB, o.order_no, body.fulfillment) });
+      }
       if (m[2] === "note") return json({ order: await db.setInternalNote(env.DB, o.order_no, String(body.note || "").slice(0, 2000)) });
 
       const decision = body.decision;

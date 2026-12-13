@@ -41,6 +41,7 @@
       <nav class="tabs" role="tablist" aria-label="Filter by status">
         <button role="tab" data-status="pending" class="tab">Pending <b id="c-pending">0</b></button>
         <button role="tab" data-status="approved" class="tab">Approved <b id="c-approved">0</b></button>
+        <button role="tab" data-status="delivered" class="tab">Delivered <b id="c-delivered">0</b></button>
         <button role="tab" data-status="rejected" class="tab">Rejected <b id="c-rejected">0</b></button>
         <button role="tab" data-status="all" class="tab">All <b id="c-all">0</b></button>
       </nav>
@@ -101,6 +102,16 @@
             <button class="btn ghost" id="reopenBtn" type="button">Move back to pending</button>
           </div>
           <p class="muted small" id="approveHint">Approving marks the order ready for a payment link. Sending the link is not automated yet.</p>
+        </section>
+
+        <section id="fulfillBox" hidden>
+          <h3><label for="fulfillSelect">Delivery status</label></h3>
+          <select id="fulfillSelect">
+            <option value="to_be_shipped">To be shipped</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+          </select>
+          <p class="muted small" id="fulfillTimes"></p>
         </section>
 
         <section>

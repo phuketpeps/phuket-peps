@@ -8,7 +8,7 @@
   if (!(window.PP_CONFIG && window.PP_CONFIG.demo)) return;
 
   const KEY = "pp_demo_orders";
-  const SEEDED = "pp_demo_seeded_v1";
+  const SEEDED = "pp_demo_seeded_v2";
   const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const rnd = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => ALPHA[b % ALPHA.length]).join("");
   const ymd = (d) => String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
@@ -38,10 +38,14 @@
       sample(12, "pending", ["Sample: Mark Thompson", "mark.sample@example.com", "+66812345678", "Patong", "Sample Hotel Patong, room 512", "Please call on arrival"], [["reta-20", 1]]),
       sample(48, "pending", ["Sample: Lena Fischer", "lena.sample@example.com", "+491512345678", "Rawai", "Villa 7, Sample Road, Rawai\nhttps://maps.google.com/?q=rawai"], [["tesa-20", 2], ["mots-40", 1]]),
       sample(130, "pending", ["Sample: Somchai P.", "somchai.sample@example.com", "+66898765432", "Phuket Town", "45/12 Sample Rd, Talad Yai", "LINE: somchai_sample"], [["mots-40", 1]]),
+      sample(200, "approved", ["Sample: Nina Rossi", "nina.sample@example.com", "+393331234567", "Karon", "Sample Beach Hotel Karon, room 14"], [["mots-40", 1]], { fulfillment: "shipped", shipped_at: ago(30).toISOString() }),
+      sample(2900, "approved", ["Sample: Tom Becker", "tom.sample@example.com", "+66851112233", "Chalong", "12/3 Sample Soi, Chalong"], [["tesa-20", 1]], { fulfillment: "delivered", shipped_at: ago(2700).toISOString(), delivered_at: ago(2650).toISOString() }),
       sample(300, "approved", ["Sample: James Carter", "james.sample@example.com", "+447700900123", "Kata", "Sample Resort Kata, room 208"], [["reta-20", 2]], { internal_note: "Called, confirmed address." }),
       sample(1500, "rejected", ["Sample: Alex Kim", "alex.sample@example.com", "+821012345678", "Other (Phuket)", "Koh Yao Noi pier"], [["tesa-20", 1]], { decision_note: "Outside our delivery area." })
     ];
-    write([...read(), ...s]);
+    // Browsers seeded by an older preview already have the first samples: add only the new ones.
+    const hadV1 = localStorage.getItem("pp_demo_seeded_v1");
+    write([...read(), ...(hadV1 ? s.filter((o) => o.fulfillment) : s)]);
     localStorage.setItem(SEEDED, "1");
   }
 
@@ -68,15 +72,16 @@
     if (u.pathname.endsWith("/api/admin/orders") && method === "GET") {
       const status = u.searchParams.get("status") || "pending";
       const q = (u.searchParams.get("q") || "").toLowerCase();
-      const counts = { pending: 0, approved: 0, rejected: 0, all: list.length };
-      list.forEach((o) => (counts[o.status] = (counts[o.status] || 0) + 1));
+      const cat = (o) => (o.status === "approved" && o.fulfillment === "delivered" ? "delivered" : o.status);
+      const counts = { pending: 0, approved: 0, delivered: 0, rejected: 0, all: list.length };
+      list.forEach((o) => (counts[cat(o)] = (counts[cat(o)] || 0) + 1));
       const orders = list
-        .filter((o) => status === "all" || o.status === status)
+        .filter((o) => status === "all" || cat(o) === status)
         .filter((o) => !q || [o.order_no, o.name, o.email, o.phone, o.area].some((v) => String(v).toLowerCase().includes(q)))
         .sort((a, b) => b.created_at.localeCompare(a.created_at));
       return ok({ counts, orders });
     }
-    const m = u.pathname.match(/\/api\/admin\/orders\/([^/]+)\/(decision|note)$/);
+    const m = u.pathname.match(/\/api\/admin\/orders\/([^/]+)\/(decision|note|fulfillment)$/);
     if (m && method === "POST") {
       const i = list.findIndex((o) => o.order_no === decodeURIComponent(m[1]));
       if (i < 0) return fail(404, "Order not found.");
@@ -85,6 +90,16 @@
         list[i].status = body.decision;
         list[i].reviewed_at = body.decision === "pending" ? null : new Date().toISOString();
         list[i].decision_note = body.decision === "rejected" ? String(body.note || "").slice(0, 500) || null : null;
+        if (body.decision === "approved") list[i].fulfillment = list[i].fulfillment || "to_be_shipped";
+        else Object.assign(list[i], { fulfillment: null, shipped_at: null, delivered_at: null });
+      } else if (m[2] === "fulfillment") {
+        const f = body.fulfillment;
+        if (!["to_be_shipped", "shipped", "delivered"].includes(f)) return fail(400, "Invalid delivery status.");
+        if (list[i].status !== "approved") return fail(409, "Only approved orders have a delivery status.");
+        const t = new Date().toISOString();
+        list[i].fulfillment = f;
+        list[i].shipped_at = f === "to_be_shipped" ? null : list[i].shipped_at || t;
+        list[i].delivered_at = f === "delivered" ? list[i].delivered_at || t : null;
       } else {
         list[i].internal_note = String(body.note || "").slice(0, 2000) || null;
       }
@@ -113,6 +128,8 @@
       return {
         orderNo: o.order_no, status: o.status, createdAt: o.created_at, reviewedAt: o.reviewed_at,
         decisionNote: o.status === "rejected" ? o.decision_note : null, paymentLink: null,
+        fulfillment: o.status === "approved" ? o.fulfillment || "to_be_shipped" : null,
+        shippedAt: o.status === "approved" ? o.shipped_at || null : null, deliveredAt: o.status === "approved" ? o.delivered_at || null : null,
         name: o.name, email: o.email, phone: o.phone, area: o.area, address: o.address, notes: o.notes,
         items: o.items, subtotal: o.subtotal, emailEnabled: false, demo: true
       };
