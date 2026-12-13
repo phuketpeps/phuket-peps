@@ -15,7 +15,7 @@
     $("summaryItems").innerHTML = lines.map(({ quantity, product, variant }) => `
       <div class="sum-item" style="--accent:${product.accent}">
         <span class="ci-dot"></span>
-        <span class="sum-name">${PP.esc(product.name)}<small>${PP.esc(variant.label)} × ${quantity}</small><small class="free-line">+ free sterile needles &amp; alcohol swabs</small></span>
+        <span class="sum-name">${PP.esc(product.name)}<small>${PP.esc(variant.label)} × ${quantity}</small></span>
         <span>${PP.fmt(variant.price * quantity)}</span>
       </div>`).join("");
     const sub = PP.subtotal(cart);

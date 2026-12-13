@@ -66,7 +66,7 @@ p { margin: 0 0 1em; }
 .hero h1 span { color: var(--teal); }
 .lead { font-size: 1.15rem; color: var(--ink-2); max-width: 540px; }
 .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 36px; }
-.hero-stats { list-style: none; padding: 0; margin: 0; display: flex; gap: 28px; flex-wrap: wrap; }
+.hero-stats { list-style: none; padding: 0; margin: 0; display: flex; gap: 36px; flex-wrap: wrap; }
 .hero-stats strong { display: block; font-family: var(--display); font-size: 1.5rem; }
 .hero-stats span { color: var(--muted); font-size: .88rem; }
 .hero-visual { position: relative; height: 380px; display: grid; place-items: center; }
@@ -327,10 +327,3 @@ body.no-scroll { overflow: hidden; }
 }
 
 .demo-note { background: #fff7e0; border: 1px dashed #e0b84a; color: #7a5a00; border-radius: 10px; padding: 10px 14px; font-size: .88rem; margin: 0 0 16px; }
-
-/* Free needles & swabs */
-.product .included { display: flex; gap: 10px; align-items: flex-start; background: var(--teal-soft); color: var(--teal-dark); border-radius: 12px; padding: 10px 12px; font-size: .88rem; line-height: 1.4; margin: 4px 0 14px; }
-.product .included svg { flex: none; margin-top: 1px; }
-.product .included strong { color: var(--teal-dark); }
-.ci-free, .free-line { display: block; color: var(--teal); font-size: .78rem; font-weight: 500; }
-@media (max-width: 600px) { .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; } }
