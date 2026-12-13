@@ -40,7 +40,7 @@ npm run deploy
 Generate a session secret with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
 ### Custom domain
-Cloudflare dashboard → Workers & Pages → `phuket-peptides` → Settings → Domains & Routes → Add → Custom domain → `phuketpeptides.fit` (and `www.phuketpeptides.fit`). The domain must be on Cloudflare DNS first. HTTPS is automatic.
+Cloudflare dashboard → Workers & Pages → `phuket-peps` → Settings → Domains & Routes → Add → Custom domain → `phuketpeptides.fit` (and `www.phuketpeptides.fit`). The domain must be on Cloudflare DNS first. HTTPS is automatic.
 
 ### Email (optional)
 Sign up at resend.com, verify your domain there (it gives you DNS records to add in Cloudflare), then:

@@ -1,7 +1,7 @@
 {
   // Cloudflare Worker config. Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "phuket-peptides",
+  "name": "phuket-peps",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
