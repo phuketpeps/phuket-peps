@@ -28,7 +28,7 @@
   // Non-secret settings. Secrets (ADMIN_PASSWORD, SESSION_SECRET, RESEND_API_KEY) are set with
   //   npx wrangler secret put NAME
   "vars": {
-    "MAIL_FROM": "",
-    "ADMIN_NOTIFY_EMAIL": ""
+    "MAIL_FROM": "Phuket Peptides <orders@phuketpeptides.fit>",
+    "ADMIN_NOTIFY_EMAIL": "phuketpeps@gmail.com"
   }
 }
