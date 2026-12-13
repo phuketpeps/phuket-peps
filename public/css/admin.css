@@ -126,3 +126,4 @@ tbody tr:last-child td { border-bottom: 0; }
 .badge.f-delivered { background: var(--green-soft); color: var(--green); }
 #fulfillSelect { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: 500 .95rem var(--font); background: #fff; color: var(--ink); }
 #fulfillTimes:empty { display: none; }
+.line.pack { color: var(--teal, #0e7c86); font-size: .88rem; }

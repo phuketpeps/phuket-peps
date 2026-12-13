@@ -22,6 +22,7 @@
               <span>${v.label}<em>${PP.fmt(v.price)}</em></span>
             </label>`).join("")}
         </div>
+        <p class="included"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8S10.5 3 8 3.5 7 8 12 8Zm0 0s1.5-5 4-4.5S17 8 12 8Z"/></svg><span><strong>Free with every vial:</strong> individually packaged sterile needles and alcohol swabs</span></p>
         <div class="product-foot">
           <span class="price" data-price-for="${p.id}">${PP.fmt(p.variants[0].price)}</span>
           <button class="btn btn-primary" data-add="${p.id}">Add to cart</button>
@@ -64,6 +65,7 @@
             <div class="ci-info">
               <strong>${product.name}</strong>
               <span>${variant.label} · ${PP.fmt(variant.price)}</span>
+              <span class="ci-free">+ free sterile needles &amp; alcohol swabs</span>
             </div>
             <div class="qty">
               <button data-dec="${sku}" aria-label="Decrease">−</button>
@@ -122,7 +124,6 @@
 
   // ---------- misc ----------
   $("year").textContent = new Date().getFullYear();
-  if (window.PP_CONFIG && window.PP_CONFIG.demo) $("demoAdminLink").hidden = false; // preview builds only
   renderProducts();
   renderCart();
   if (location.hash === "#cart") openCart(false);

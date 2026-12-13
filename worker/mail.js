@@ -12,6 +12,7 @@ function itemsTable(order) {
   const rows = order.items.map((i) =>
     `<tr><td style="padding:6px 0">${esc(i.name)} — ${esc(i.label)} × ${i.quantity}</td><td style="padding:6px 0;text-align:right">${thb(i.price * i.quantity)}</td></tr>`).join("");
   return `<table style="width:100%;border-collapse:collapse;font-size:14px">${rows}
+    <tr><td colspan="2" style="padding:2px 0 6px;color:#0e7c86;font-size:13px">Included free: individually packaged sterile needles and alcohol swabs with every vial</td></tr>
     <tr><td style="padding:8px 0;border-top:1px solid #ddd"><strong>Total (excl. delivery)</strong></td>
     <td style="padding:8px 0;border-top:1px solid #ddd;text-align:right"><strong>${thb(order.subtotal)}</strong></td></tr></table>`;
 }

@@ -65,7 +65,7 @@
 
     $("items").innerHTML = o.items.map((i) => `
       <div class="sum-item">
-        <span class="sum-name">${PP.esc(i.name)}<small>${PP.esc(i.label)} × ${i.quantity}</small></span>
+        <span class="sum-name">${PP.esc(i.name)}<small>${PP.esc(i.label)} × ${i.quantity}</small><small class="free-line">+ free sterile needles &amp; alcohol swabs</small></span>
         <span>${PP.fmt(i.price * i.quantity)}</span>
       </div>`).join("");
     $("subtotal").textContent = PP.fmt(o.subtotal);
