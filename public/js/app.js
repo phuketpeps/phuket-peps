@@ -22,7 +22,7 @@
               <span>${v.label}<em>${PP.fmt(v.price)}</em></span>
             </label>`).join("")}
         </div>
-        <p class="included"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8S10.5 3 8 3.5 7 8 12 8Zm0 0s1.5-5 4-4.5S17 8 12 8Z"/></svg><span><strong>Free with every order:</strong> a vial of bacteriostatic water (bac water)</span></p>
+        <p class="included"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8S10.5 3 8 3.5 7 8 12 8Zm0 0s1.5-5 4-4.5S17 8 12 8Z"/></svg><span><strong>Free with every vial:</strong> a vial of bacteriostatic water (bac water)</span></p>
         <div class="product-foot">
           <span class="price" data-price-for="${p.id}">${PP.fmt(p.variants[0].price)}</span>
           <button class="btn btn-primary" data-add="${p.id}">Add to cart</button>
@@ -76,6 +76,7 @@
 
     const subtotal = PP.subtotal(cart);
     $("cartSubtotal").textContent = PP.fmt(subtotal);
+    $("cartBac").textContent = PP.bacLabel(PP.count(cart));
     $("cartTotal").textContent = PP.fmt(subtotal);
     const empty = lines.length === 0;
     $("checkoutBtn").classList.toggle("is-disabled", empty);

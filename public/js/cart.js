@@ -23,6 +23,8 @@
     subtotal: (cart) => Object.entries(cart).reduce((s, [sku, q]) => s + index[sku].variant.price * q, 0),
     count: (cart) => Object.values(cart).reduce((s, q) => s + q, 0),
     fmt: (n) => "฿" + Number(n).toLocaleString("en-US"),
+    // One free vial of bacteriostatic water per peptide vial
+    bacLabel: (vials) => `Bacteriostatic water (${vials} vial${vials === 1 ? "" : "s"})`,
     esc,
     // Same rules as lib/validate.js on the server
     normalizePhone(raw) {

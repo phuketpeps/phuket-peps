@@ -8,11 +8,13 @@ export const mailEnabled = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM)
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const thb = (n) => "฿" + Number(n).toLocaleString("en-US");
 
+const bacCount = (order) => order.items.reduce((n, i) => n + i.quantity, 0); // one free bac water per vial
+
 function itemsTable(order) {
   const rows = order.items.map((i) =>
     `<tr><td style="padding:6px 0">${esc(i.name)} — ${esc(i.label)} × ${i.quantity}</td><td style="padding:6px 0;text-align:right">${thb(i.price * i.quantity)}</td></tr>`).join("");
   return `<table style="width:100%;border-collapse:collapse;font-size:14px">${rows}
-    <tr><td style="padding:6px 0;color:#0e7c86">Bacteriostatic water (1 vial)</td><td style="padding:6px 0;text-align:right;color:#0e7c86">Free</td></tr>
+    <tr><td style="padding:6px 0;color:#0e7c86">Bacteriostatic water (${bacCount(order)} vial${bacCount(order) === 1 ? "" : "s"})</td><td style="padding:6px 0;text-align:right;color:#0e7c86">Free</td></tr>
     <tr><td style="padding:8px 0;border-top:1px solid #ddd"><strong>Total (excl. delivery)</strong></td>
     <td style="padding:8px 0;border-top:1px solid #ddd;text-align:right"><strong>${thb(order.subtotal)}</strong></td></tr></table>`;
 }

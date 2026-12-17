@@ -169,7 +169,7 @@
     $("dItems").innerHTML = o.items.map((i) => `
       <div class="line"><span>${i.quantity}× ${esc(i.name)} <span class="muted">${esc(i.label)} @ ${thb(i.price)}</span></span><span>${thb(i.price * i.quantity)}</span></div>`).join("")
       + `<div class="line pack"><span>Pack: free sterile needles &amp; alcohol swabs × ${o.items.reduce((n, i) => n + i.quantity, 0)} vial${o.items.reduce((n, i) => n + i.quantity, 0) === 1 ? "" : "s"}</span><span>฿0</span></div>`
-      + `<div class="line pack"><span>Pack: 1 vial bacteriostatic water (free)</span><span>฿0</span></div>`
+      + `<div class="line pack"><span>Pack: bacteriostatic water × ${o.items.reduce((n, i) => n + i.quantity, 0)} (free, one per vial)</span><span>฿0</span></div>`
       + `<div class="line total"><span>Total (excl. delivery)</span><span>${thb(o.subtotal)}</span></div>`;
 
     $("dNotesWrap").hidden = !o.notes;

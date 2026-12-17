@@ -20,6 +20,7 @@
       </div>`).join("");
     const sub = PP.subtotal(cart);
     $("sumSubtotal").textContent = PP.fmt(sub);
+    $("sumBac").textContent = PP.bacLabel(PP.count(cart));
     $("sumTotal").textContent = PP.fmt(sub);
   }
 

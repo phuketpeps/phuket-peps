@@ -69,6 +69,7 @@
         <span>${PP.fmt(i.price * i.quantity)}</span>
       </div>`).join("");
     $("subtotal").textContent = PP.fmt(o.subtotal);
+    $("orderBac").textContent = PP.bacLabel(o.items.reduce((n, i) => n + i.quantity, 0));
     $("total").textContent = PP.fmt(o.subtotal);
 
     const rows = [
