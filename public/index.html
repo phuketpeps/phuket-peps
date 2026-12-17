@@ -244,13 +244,27 @@
         <div>
           <p class="eyebrow">Contact</p>
           <h2>Questions? Message us.</h2>
-          <p>We usually reply within 30 minutes, 09:00–21:00 daily.</p>
+          <p>Send us a message and we'll reply by email, 09:00–21:00 daily. About an order? Include your order number.</p>
         </div>
-        <div class="contact-links">
-          <a class="contact-btn line" href="#" data-placeholder="LINE">LINE: @phuketpeptides</a>
-          <a class="contact-btn wa" href="#" data-placeholder="WhatsApp">WhatsApp: +66 XX XXX XXXX</a>
-          <a class="contact-btn mail" href="#" data-placeholder="Email">hello@phuketpeptides.com</a>
-        </div>
+        <form id="contactForm" class="contact-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cName">Name <span class="req">*</span></label>
+              <input id="cName" name="name" autocomplete="name" maxlength="100" required />
+            </div>
+            <div class="field">
+              <label for="cEmail">Email <span class="req">*</span></label>
+              <input id="cEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required />
+            </div>
+            <div class="field span-2">
+              <label for="cMessage">Message <span class="req">*</span></label>
+              <textarea id="cMessage" name="message" rows="4" maxlength="3000" required></textarea>
+            </div>
+          </div>
+          <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <button class="btn btn-primary" type="submit" id="contactBtn">Send message</button>
+          <p class="contact-status" id="contactStatus" role="status" hidden></p>
+        </form>
       </div>
     </section>
   </main>

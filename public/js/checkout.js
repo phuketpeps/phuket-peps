@@ -78,8 +78,8 @@
     const data = isJson ? await res.json().catch(() => ({})) : {};
     if (res.ok && data.orderNo) return data;
     if (data.error) throw new Error(data.error);                       // validation message from the server
-    if (!isJson) throw new Error("Ordering is temporarily unavailable. Please message us on LINE with your order, or try again shortly.");
-    throw new Error(`Your order couldn't be placed (error ${res.status}). Please try again or message us on LINE.`);
+    if (!isJson) throw new Error("Ordering is temporarily unavailable. Please try again shortly, or use the contact form on our home page.");
+    throw new Error(`Your order couldn't be placed (error ${res.status}). Please try again, or use the contact form on our home page.`);
   }
 
   // Preview mode only (see js/config.js): build the order in this browser, nothing is sent.

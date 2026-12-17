@@ -30,7 +30,7 @@
     rejected: {
       icon: "✕", cls: "rejected",
       title: () => "We can't fulfil this order",
-      text: "No payment was taken. Message us on LINE if you have questions."
+      text: "No payment was taken. Use the contact form on our home page if you have questions."
     }
   };
   const STEPS = ["Order placed", "Review", "Shipped", "Delivered"];

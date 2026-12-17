@@ -124,6 +124,36 @@
 
   // ---------- misc ----------
   $("year").textContent = new Date().getFullYear();
+  // ---------- contact form ----------
+  const cForm = $("contactForm");
+  const cStatus = (text, ok) => { $("contactStatus").textContent = text; $("contactStatus").className = "contact-status " + (ok ? "ok" : "err"); $("contactStatus").hidden = false; };
+  cForm.addEventListener("input", () => { if ($("contactStatus").classList.contains("err")) $("contactStatus").hidden = true; });
+  cForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = { name: cForm.elements.name.value.trim(), email: cForm.elements.email.value.trim(), message: cForm.elements.message.value.trim(), website: cForm.elements.website.value };
+    if (data.name.length < 2) return cStatus("Please enter your name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) return cStatus("Please enter a valid email address so we can reply.");
+    if (data.message.length < 5) return cStatus("Please write a message.");
+    $("contactBtn").disabled = true;
+    $("contactBtn").textContent = "Sending…";
+    try {
+      if (window.PP_CONFIG && window.PP_CONFIG.demo) {
+        await new Promise((r) => setTimeout(r, 400)); // preview: nothing is sent
+      } else {
+        const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.error || "Your message couldn't be sent. Please try again shortly.");
+      }
+      cForm.reset();
+      cStatus("Thanks, your message was sent. We'll reply to your email soon.", true);
+    } catch (err) {
+      cStatus(err.message);
+    } finally {
+      $("contactBtn").disabled = false;
+      $("contactBtn").textContent = "Send message";
+    }
+  });
+
   renderProducts();
   renderCart();
   if (location.hash === "#cart") openCart(false);

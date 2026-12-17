@@ -19,7 +19,7 @@ function itemsTable(order) {
     <td style="padding:8px 0;border-top:1px solid #ddd;text-align:right"><strong>${thb(order.subtotal)}</strong></td></tr></table>`;
 }
 
-async function send(env, to, subject, html) {
+async function send(env, to, subject, html, replyTo) {
   if (!mailEnabled(env)) {
     console.log(`[mail disabled] would send "${subject}" to ${to}`);
     return false;
@@ -28,7 +28,7 @@ async function send(env, to, subject, html) {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, html })
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) })
     });
     if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
     return true;
@@ -57,9 +57,20 @@ export function orderRejected(env, order, statusUrl) {
       <p>Hello ${esc(order.name)},</p>
       <p>Unfortunately we can't fulfil your order <strong>${esc(order.order_no)}</strong>. No payment was taken.</p>
       ${order.decision_note ? `<p>Reason: ${esc(order.decision_note)}</p>` : ""}
-      <p>If you have questions, reply to this email or message us on LINE.</p>
+      <p>If you have questions, use the contact form on <a href="${esc(new URL(statusUrl).origin)}/#contact" style="color:#0e7c86">our website</a>.</p>
       <p><a href="${esc(statusUrl)}" style="color:#0e7c86">View order</a></p>
     </div>`);
+}
+
+// Contact form message to the order inbox. Reply-To is the sender, so "Reply" in Gmail answers them.
+export function contactMessage(env, c) {
+  if (!env.ADMIN_NOTIFY_EMAIL) return Promise.resolve(false);
+  return send(env, env.ADMIN_NOTIFY_EMAIL, `Contact form: ${c.name.replace(/[\r\n]+/g, " ")}`, `
+    <div style="font-family:Arial,sans-serif;max-width:560px">
+      <p><strong>${esc(c.name)}</strong> &lt;${esc(c.email)}&gt;</p>
+      <p style="white-space:pre-wrap">${esc(c.message)}</p>
+      <p style="font-size:12px;color:#6b7c87">Sent from the contact form. Reply to this email to answer ${esc(c.name)}.</p>
+    </div>`, c.email);
 }
 
 export function adminNewOrder(env, order, adminUrl) {

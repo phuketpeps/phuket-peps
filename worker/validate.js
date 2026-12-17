@@ -27,6 +27,19 @@ export function normalizeEmail(raw) {
 
 const clean = (s, max) => String(s ?? "").replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim().slice(0, max);
 
+/** Contact form. Returns { contact } or { error }; { spam: true } for the honeypot. */
+export function validateContact(body) {
+  if (!body || typeof body !== "object") return { error: "Invalid request." };
+  if (body.website) return { spam: true };
+  const name = clean(body.name, 100);
+  const email = normalizeEmail(body.email);
+  const message = String(body.message ?? "").replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim().slice(0, 3000);
+  if (name.length < 2) return { error: "Please enter your name." };
+  if (!email) return { error: "Please enter a valid email address so we can reply." };
+  if (message.length < 5) return { error: "Please write a message." };
+  return { contact: { name, email, message } };
+}
+
 /** Returns { order } or { error } */
 export function validateOrder(body) {
   if (!body || typeof body !== "object") return { error: "Invalid request." };

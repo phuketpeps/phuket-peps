@@ -17,7 +17,7 @@
 import * as db from "./db.js";
 import * as auth from "./auth.js";
 import * as mail from "./mail.js";
-import { validateOrder } from "./validate.js";
+import { validateOrder, validateContact } from "./validate.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -68,7 +68,7 @@ async function handleApi(request, env, ctx, url) {
   // ---------- customer ----------
   if (path === "/api/orders" && method === "POST") {
     if (!(await db.rateLimit(env.DB, `order:${ip(request)}`, 10, 60 * 60 * 1000)))
-      return error(429, "Too many orders from this connection. Please message us on LINE.");
+      return error(429, "Too many orders from this connection. Please use the contact form on our home page.");
     const body = await readJson(request);
     const { order, error: msg } = validateOrder(body);
     if (msg) return error(400, msg);
@@ -77,13 +77,27 @@ async function handleApi(request, env, ctx, url) {
       saved = await db.createOrder(env.DB, { ...order, ip: ip(request), userAgent: (request.headers.get("User-Agent") || "").slice(0, 300) });
     } catch (err) {
       console.error("Order save failed:", err.message);
-      return error(500, "We couldn't save your order. Please try again or message us on LINE.");
+      return error(500, "We couldn't save your order. Please try again, or use the contact form on our home page.");
     }
     console.log(`NEW ORDER ${saved.order_no} ฿${saved.subtotal} ${saved.area}`);
     // Emails run after the response is sent; a mail problem never loses an order.
     ctx.waitUntil(mail.orderReceived(env, saved, statusUrl(url.origin, saved)));
     ctx.waitUntil(mail.adminNewOrder(env, saved, `${url.origin}/admin.html#${saved.order_no}`));
     return json({ orderNo: saved.order_no, token: saved.token }, 201);
+  }
+
+  if (path === "/api/contact" && method === "POST") {
+    const { contact, spam, error: msg } = validateContact(await readJson(request));
+    if (spam) return json({ ok: true }); // honeypot: pretend it worked
+    if (msg) return error(400, msg);
+    // Count only valid messages, so typos don't lock anyone out.
+    if (!(await db.rateLimit(env.DB, `contact:${ip(request)}`, 5, 60 * 60 * 1000)))
+      return error(429, "Too many messages from this connection. Please try again later.");
+    if (!mail.mailEnabled(env) || !env.ADMIN_NOTIFY_EMAIL) return error(503, "Messages can't be sent right now. Please try again later.");
+    const sent = await mail.contactMessage(env, contact);
+    if (!sent) return error(502, "Your message couldn't be sent. Please try again shortly.");
+    console.log(`CONTACT from ${contact.email}`);
+    return json({ ok: true });
   }
 
   let m = path.match(/^\/api\/orders\/([^/]+)$/);
